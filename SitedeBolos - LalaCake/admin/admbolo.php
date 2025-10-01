@@ -1,0 +1,106 @@
+<?php
+include_once("./layout/validacao.php");
+$sql = "SELECT * FROM produtos ORDER BY nome";
+$stmt = $conexao->prepare($sql);
+//$stmt->bind_param("ss", $email, $senha);
+$stmt->execute();
+$resultado = $stmt->get_result();
+//Retorna o numero total de linha da pesquisa
+$total = $resultado->num_rows;
+// Deletar usuário
+if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
+  $delete_id = $_GET['delete'];
+  $stmt = $conexao->prepare("DELETE FROM produtos WHERE produto_id = ?");
+  $stmt->bind_param("i", $delete_id);
+  $stmt->execute();
+  header("Location: admbolo.php"); // redireciona para atualizar a página
+  exit;
+}
+?>
+
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="auto">
+
+<head>
+  <title>Usuário - Lalá Cake</title>
+  <?php include_once("./layout/head.php"); ?>
+</head>
+
+<body>
+  <?php include_once("./layout/botao_tema.php"); ?>
+
+  <?php include_once("./layout/menu_principal.php"); ?>
+
+  <div class="container-fluid">
+    <div class="row">
+
+      <?php include_once("./layout/menu_lateral.php") ?>
+
+      <!-- Conteudo principal -->
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+
+        <!-- Titulo principal -->
+        <div
+          class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <h1 class="h2">Produtos - Pesquisa</h1>
+          <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group me-2">
+              <a href="./cad_bolo.php" class="btn btn-sm btn-primary">
+                Novo
+              </a>
+              <a href="./admbolo.php" class="btn btn-sm btn-warning">
+                Pesquisa
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conteudo principal -->
+        <div class="card">
+          <div class="card-body">
+            <!-- Informações aqui -->
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col" style="width: 40px;">#</th>
+                  <th scope="col">Nome</th>
+                  <th scope="col">Descrição</th>
+                  <th scope="col" style="width: 150px;">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php
+                $i = 0;
+                while ($linha = $resultado->fetch_object()) {
+                  $i++;
+                ?>
+                  <tr>
+                    <th scope="row"><?= $i ?></th>
+                    <td><?= $linha->nome ?></td>
+                    <td><?= $linha->descricao ?></td>
+                    <td>
+                      <a href="./cad_bolo.php?id=<?= $linha->produto_id ?>" class="btn btn-primary btn-sm me-2">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                      </a>
+                 <a href="admbolo.php?delete=<?= $linha->produto_id ?>"
+                        class="btn btn-danger btn-sm"
+                        onclick="return confirm('Tem certeza que deseja deletar este produto?')">
+                        <i class="fa-solid fa-trash-can"></i>
+                      </a>
+                    </td>
+                  </tr>
+                <?php } ?>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <?php include_once("./layout/script_js.php"); ?>
+
+</body>
+
+</html>
